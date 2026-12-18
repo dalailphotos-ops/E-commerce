@@ -37,6 +37,7 @@ import {
   Terminal,
   ShieldAlert,
   Server,
+  Trash2,
 } from "lucide-react";
 import { REVERSE_ENGINEERED_PRODUCTS, formatINR, BRAND_NAME, BRAND_TAGLINE } from "@/lib/constants";
 import {
@@ -47,6 +48,13 @@ import {
 } from "@/components/Skeleton";
 
 type AdminTab = "overview" | "quotes" | "designs" | "enquiries" | "catalog" | "developer";
+
+type DeleteTarget =
+  | { kind: "quote"; id: string; label: string }
+  | { kind: "design"; id: string; label: string }
+  | { kind: "enquiry"; id: string; label: string }
+  | { kind: "product"; id: string; label: string }
+  | { kind: "bulk"; entity: "quotes" | "designs" | "enquiries"; count: number };
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
@@ -75,6 +83,14 @@ export default function AdminPage() {
   const [uploadingBack, setUploadingBack] = useState(false);
   const [savingBlank, setSavingBlank] = useState(false);
   const [blankSaveSuccess, setBlankSaveSuccess] = useState<string | null>(null);
+
+  // Delete confirmation & feedback state
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteFeedback, setDeleteFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
 
   // Full Mockup Lightbox Modal State
   const [previewModal, setPreviewModal] = useState<{
@@ -402,10 +418,10 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
         if (idx === uploadColorIdx) {
           return {
             ...c,
-            front: frontBlankUrl || c.front || c.photoFront,
-            back: backBlankUrl || c.back || c.photoBack,
-            photoFront: frontBlankUrl || c.photoFront || c.front,
-            photoBack: backBlankUrl || c.photoBack || c.back,
+            front: frontBlankUrl,
+            back: backBlankUrl,
+            photoFront: frontBlankUrl,
+            photoBack: backBlankUrl,
           };
         }
         return c;
@@ -425,7 +441,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
       });
 
       if (res.ok) {
-        setBlankSaveSuccess("Blank images uploaded & saved to Catalog!");
+        setBlankSaveSuccess("Blank images updated & saved to Catalog!");
         setCatalogProducts((prev) =>
           prev.map((p) =>
             p.id === selectedProductForUpload.id
@@ -452,6 +468,105 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
     navigator.clipboard.writeText(text);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteFeedback(null);
+
+    try {
+      let endpoint = "";
+      let fetchInit: RequestInit = { method: "DELETE" };
+
+      if (deleteTarget.kind === "bulk") {
+        endpoint = `/api/${deleteTarget.entity}`;
+        fetchInit = {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ deleteAll: true }),
+        };
+      } else {
+        const endpointMap = {
+          quote: "/api/quotes",
+          design: "/api/designs",
+          enquiry: "/api/enquiries",
+          product: "/api/products",
+        } as const;
+        endpoint = `${endpointMap[deleteTarget.kind]}?id=${encodeURIComponent(deleteTarget.id)}`;
+      }
+
+      const res = await fetch(endpoint, fetchInit);
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to delete item");
+      }
+
+      if (deleteTarget.kind === "bulk") {
+        if (deleteTarget.entity === "quotes") setQuotes([]);
+        if (deleteTarget.entity === "designs") setDesigns([]);
+        if (deleteTarget.entity === "enquiries") setEnquiries([]);
+        setDeleteFeedback({
+          type: "success",
+          message: `Deleted ${data.deletedCount ?? deleteTarget.count} ${deleteTarget.entity}.`,
+        });
+      } else if (deleteTarget.kind === "quote") {
+        setQuotes((prev) => prev.filter((q) => q._id !== deleteTarget.id));
+        setDeleteFeedback({
+          type: "success",
+          message: `Quote "${deleteTarget.label}" deleted.`,
+        });
+      } else if (deleteTarget.kind === "design") {
+        setDesigns((prev) => prev.filter((d) => d._id !== deleteTarget.id));
+        if (previewModal?.design?._id === deleteTarget.id) {
+          setPreviewModal(null);
+        }
+        setDeleteFeedback({
+          type: "success",
+          message: `Design "${deleteTarget.label}" deleted.`,
+        });
+      } else if (deleteTarget.kind === "enquiry") {
+        setEnquiries((prev) => prev.filter((e) => e._id !== deleteTarget.id));
+        setDeleteFeedback({
+          type: "success",
+          message: `Inquiry "${deleteTarget.label}" deleted.`,
+        });
+      } else if (deleteTarget.kind === "product") {
+        setCatalogProducts((prev) =>
+          prev.filter(
+            (p) =>
+              p.id !== deleteTarget.id &&
+              p.slug !== deleteTarget.id &&
+              p._id !== deleteTarget.id
+          )
+        );
+        if (
+          selectedProductForUpload &&
+          (selectedProductForUpload.id === deleteTarget.id ||
+            selectedProductForUpload.slug === deleteTarget.id ||
+            selectedProductForUpload._id === deleteTarget.id)
+        ) {
+          setSelectedProductForUpload(null);
+        }
+        setDeleteFeedback({
+          type: "success",
+          message: `Product "${deleteTarget.label}" deleted from catalog.`,
+        });
+      }
+
+      setDeleteTarget(null);
+      setTimeout(() => {
+        setDeleteFeedback(null);
+      }, 4000);
+    } catch (err: any) {
+      setDeleteFeedback({
+        type: "error",
+        message: err.message || "Delete failed. Please try again.",
+      });
+    } finally {
+      setDeleting(false);
+    }
   };
 
   // Export Quotes as JSON backup
@@ -917,6 +1032,32 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
 
         {/* Dynamic View Body */}
         <div className="p-6 md:p-8 space-y-6 flex-1 overflow-y-auto">
+          {deleteFeedback && (
+            <div
+              className={`p-3.5 rounded-2xl border text-xs font-semibold flex items-center justify-between gap-3 ${
+                deleteFeedback.type === "success"
+                  ? "bg-emerald-950/70 border-emerald-800 text-emerald-300"
+                  : "bg-red-950/70 border-red-800 text-red-300"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                {deleteFeedback.type === "success" ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                )}
+                <span>{deleteFeedback.message}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteFeedback(null)}
+                className="opacity-75 hover:opacity-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
           {/* TAB 1: OVERVIEW */}
           {activeTab === "overview" && (
             loading ? (
@@ -1003,13 +1144,31 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                             {q.email && <span>• {q.email}</span>}
                           </div>
                         </div>
-                        <div className="text-right">
-                          <span className="text-xs font-black text-amber-400 block">
-                            {formatINR(q.total || q.subtotal || 0)}
-                          </span>
-                          <span className="text-[10px] text-neutral-500">
-                            {q.createdAt ? new Date(q.createdAt).toLocaleDateString() : "Recent"}
-                          </span>
+                        <div className="flex items-center gap-3">
+                          <div className="text-right">
+                            <span className="text-xs font-black text-amber-400 block">
+                              {formatINR(q.total || q.subtotal || 0)}
+                            </span>
+                            <span className="text-[10px] text-neutral-500">
+                              {q.createdAt ? new Date(q.createdAt).toLocaleDateString() : "Recent"}
+                            </span>
+                          </div>
+                          {q._id && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDeleteTarget({
+                                  kind: "quote",
+                                  id: q._id,
+                                  label: q.customerName || `Quote #${q._id.slice(-6)}`,
+                                })
+                              }
+                              className="p-1.5 rounded-lg bg-[#1A1A1A] hover:bg-red-950/60 text-neutral-400 hover:text-red-400 border border-[#262626] hover:border-red-800/60 transition"
+                              title="Delete quote"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -1026,9 +1185,27 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
               <AdminTabSkeleton tab="quotes" />
             ) : (
             <div className="space-y-4">
-              <span className="text-xs text-neutral-400 font-semibold block">
-                Showing {filteredQuotes.length} customer quote requests
-              </span>
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <span className="text-xs text-neutral-400 font-semibold block">
+                  Showing {filteredQuotes.length} customer quote requests
+                </span>
+                {quotes.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDeleteTarget({
+                        kind: "bulk",
+                        entity: "quotes",
+                        count: quotes.length,
+                      })
+                    }
+                    className="px-3 py-1.5 rounded-xl bg-red-950/40 hover:bg-red-950/80 border border-red-900/60 text-red-400 text-xs font-bold flex items-center gap-1.5 transition"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Clear All Quotes
+                  </button>
+                )}
+              </div>
 
               {filteredQuotes.length === 0 ? (
                 <div className="bg-[#141414] border border-[#242424] rounded-2xl p-12 text-center text-neutral-500 text-xs">
@@ -1095,6 +1272,23 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                               incl. 5% GST
                             </span>
                           </div>
+
+                          {q._id && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDeleteTarget({
+                                  kind: "quote",
+                                  id: q._id,
+                                  label: q.customerName || `RFQ #${q._id.slice(-6)}`,
+                                })
+                              }
+                              className="p-2 rounded-lg bg-[#1E1E1E] hover:bg-red-950/60 text-neutral-400 hover:text-red-400 text-xs font-semibold flex items-center gap-1 border border-[#2A2A2A] hover:border-red-800/60 transition"
+                              title="Delete Quote"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
 
@@ -1239,9 +1433,27 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
               <AdminTabSkeleton tab="designs" />
             ) : (
             <div className="space-y-4">
-              <span className="text-xs text-neutral-400 font-semibold block">
-                Showing {designs.length} custom mockups saved from the 2D Studio
-              </span>
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <span className="text-xs text-neutral-400 font-semibold block">
+                  Showing {designs.length} custom mockups saved from the 2D Studio
+                </span>
+                {designs.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDeleteTarget({
+                        kind: "bulk",
+                        entity: "designs",
+                        count: designs.length,
+                      })
+                    }
+                    className="px-3 py-1.5 rounded-xl bg-red-950/40 hover:bg-red-950/80 border border-red-900/60 text-red-400 text-xs font-bold flex items-center gap-1.5 transition"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Clear All Designs
+                  </button>
+                )}
+              </div>
 
               {designs.length === 0 ? (
                 <div className="bg-[#141414] border border-[#242424] rounded-2xl p-12 text-center text-neutral-500 text-xs">
@@ -1365,8 +1577,8 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                         </div>
                       </div>
 
-                      {/* Action Buttons: Download Artwork + Download Tech Pack */}
-                      <div className="space-y-1.5 pt-1">
+                      {/* Action Buttons: Download Artwork + Download Tech Pack + Delete */}
+                      <div className="space-y-2 pt-1">
                         {(d.previewUrl || d.artworkUrl || d.frontPreviewUrl) && (
                           <div className="grid grid-cols-2 gap-2">
                             <button
@@ -1393,6 +1605,23 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                             </button>
                           </div>
                         )}
+                        {d._id && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDeleteTarget({
+                                kind: "design",
+                                id: d._id,
+                                label: d.title || d.productName || d.designId || "Custom Design",
+                              })
+                            }
+                            className="w-full py-2 px-2 rounded-xl bg-red-950/30 hover:bg-red-950/70 text-[11px] font-bold text-red-400 transition flex items-center justify-center gap-1.5 border border-red-900/50 cursor-pointer"
+                            title="Delete saved design"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete Design</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -1408,9 +1637,27 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
               <AdminTabSkeleton tab="enquiries" />
             ) : (
             <div className="space-y-4">
-              <span className="text-xs text-neutral-400 font-semibold block">
-                Showing {filteredEnquiries.length} manufacturing inquiries
-              </span>
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <span className="text-xs text-neutral-400 font-semibold block">
+                  Showing {filteredEnquiries.length} manufacturing inquiries
+                </span>
+                {enquiries.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDeleteTarget({
+                        kind: "bulk",
+                        entity: "enquiries",
+                        count: enquiries.length,
+                      })
+                    }
+                    className="px-3 py-1.5 rounded-xl bg-red-950/40 hover:bg-red-950/80 border border-red-900/60 text-red-400 text-xs font-bold flex items-center gap-1.5 transition"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Clear All Inquiries
+                  </button>
+                )}
+              </div>
 
               {filteredEnquiries.length === 0 ? (
                 <div className="bg-[#141414] border border-[#242424] rounded-2xl p-12 text-center text-neutral-500 text-xs">
@@ -1444,17 +1691,35 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                           </div>
                         </div>
 
-                        {e.fileUrl && (
-                          <a
-                            href={e.fileUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            download
-                            className="px-3.5 py-1.5 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] border border-[#2A2A2A] text-xs font-bold text-amber-400 flex items-center gap-1.5 transition"
-                          >
-                            <Download className="w-3.5 h-3.5" /> Attached Tech-Pack
-                          </a>
-                        )}
+                        <div className="flex items-center gap-2">
+                          {e.fileUrl && (
+                            <a
+                              href={e.fileUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              download
+                              className="px-3.5 py-1.5 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] border border-[#2A2A2A] text-xs font-bold text-amber-400 flex items-center gap-1.5 transition"
+                            >
+                              <Download className="w-3.5 h-3.5" /> Attached Tech-Pack
+                            </a>
+                          )}
+                          {e._id && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDeleteTarget({
+                                  kind: "enquiry",
+                                  id: e._id,
+                                  label: e.name || e.company || "Bulk Inquiry",
+                                })
+                              }
+                              className="p-2 rounded-lg bg-[#1E1E1E] hover:bg-red-950/60 text-neutral-400 hover:text-red-400 text-xs font-semibold flex items-center gap-1 border border-[#2A2A2A] hover:border-red-800/60 transition"
+                              title="Delete Inquiry"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -1548,9 +1813,25 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                           </h4>
                           <p className="text-xs text-neutral-400 mt-1">{p.fabric}</p>
                         </div>
-                        <span className="text-sm font-black text-amber-400 bg-amber-950/60 border border-amber-800 px-2.5 py-1 rounded-xl shrink-0">
-                          ₹{p.basePrice}/pc base
-                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-sm font-black text-amber-400 bg-amber-950/60 border border-amber-800 px-2.5 py-1 rounded-xl">
+                            ₹{p.basePrice}/pc base
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDeleteTarget({
+                                kind: "product",
+                                id: p.id || p.slug || p._id,
+                                label: p.name || p.id,
+                              })
+                            }
+                            className="p-1.5 rounded-lg bg-[#1E1E1E] hover:bg-red-950/60 text-neutral-400 hover:text-red-400 border border-[#2A2A2A] hover:border-red-800/60 transition"
+                            title="Delete product from catalog"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
 
                       {/* Blank Photos Preview Bar */}
@@ -1842,11 +2123,23 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                   <div className="bg-[#0E0E0E] border border-[#222222] rounded-2xl p-4 space-y-3">
                     <div className="flex items-center justify-between text-xs font-bold text-neutral-300">
                       <span>Front View</span>
-                      {frontBlankUrl && (
-                        <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-                          <Check className="w-3 h-3" /> Ready
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {frontBlankUrl && (
+                          <>
+                            <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                              <Check className="w-3 h-3" /> Ready
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setFrontBlankUrl("")}
+                              className="text-[10px] text-red-400 hover:text-red-300 font-semibold flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-950/40 border border-red-900/50 transition"
+                              title="Remove front photo"
+                            >
+                              <Trash2 className="w-2.5 h-2.5" /> Remove
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </div>
 
                     <div className="h-40 rounded-xl bg-[#141414] border border-[#242424] flex items-center justify-center overflow-hidden p-2 relative group">
@@ -1886,11 +2179,23 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                   <div className="bg-[#0E0E0E] border border-[#222222] rounded-2xl p-4 space-y-3">
                     <div className="flex items-center justify-between text-xs font-bold text-neutral-300">
                       <span>Back View</span>
-                      {backBlankUrl && (
-                        <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-                          <Check className="w-3 h-3" /> Ready
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {backBlankUrl && (
+                          <>
+                            <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                              <Check className="w-3 h-3" /> Ready
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setBackBlankUrl("")}
+                              className="text-[10px] text-red-400 hover:text-red-300 font-semibold flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-950/40 border border-red-900/50 transition"
+                              title="Remove back photo"
+                            >
+                              <Trash2 className="w-2.5 h-2.5" /> Remove
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </div>
 
                     <div className="h-40 rounded-xl bg-[#141414] border border-[#242424] flex items-center justify-center overflow-hidden p-2 relative group">
@@ -1932,7 +2237,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                   <button
                     type="button"
                     onClick={handleSaveBlankImages}
-                    disabled={savingBlank || (!frontBlankUrl && !backBlankUrl)}
+                    disabled={savingBlank || uploadingFront || uploadingBack}
                     className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <Database className="w-4 h-4 text-slate-950" />
@@ -2089,12 +2394,96 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                     </button>
                   </div>
 
+                  <div className="flex items-center gap-2">
+                    {previewModal.design?._id && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDeleteTarget({
+                            kind: "design",
+                            id: previewModal.design._id,
+                            label: previewModal.title || "Custom Studio Design",
+                          })
+                        }
+                        className="px-4 py-2.5 rounded-xl bg-red-950/50 hover:bg-red-950/90 border border-red-900/60 text-red-400 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        <span>Delete Design</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setPreviewModal(null)}
+                      className="px-4 py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] text-neutral-300 hover:text-white text-xs font-semibold transition cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Delete Confirmation Modal */}
+          {deleteTarget && (
+            <div
+              className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+              onClick={() => {
+                if (!deleting) setDeleteTarget(null);
+              }}
+            >
+              <div
+                className="bg-[#141414] border border-[#2A2A2A] rounded-3xl p-6 max-w-md w-full space-y-5 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-red-950/80 border border-red-800/70 text-red-400 flex items-center justify-center shrink-0">
+                    <Trash2 className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-base font-black text-white">
+                      Confirm Permanent Deletion
+                    </h3>
+                    <p className="text-xs text-neutral-400 leading-relaxed">
+                      {deleteTarget.kind === "bulk" ? (
+                        <>
+                          Are you sure you want to permanently delete all{" "}
+                          <span className="text-white font-bold">
+                            {deleteTarget.count} {deleteTarget.entity}
+                          </span>
+                          ? This action cannot be undone.
+                        </>
+                      ) : (
+                        <>
+                          Are you sure you want to permanently delete{" "}
+                          <span className="text-white font-bold">
+                            {deleteTarget.label}
+                          </span>
+                          ? This action cannot be undone.
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2.5 pt-1">
                   <button
                     type="button"
-                    onClick={() => setPreviewModal(null)}
-                    className="px-4 py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] text-neutral-300 hover:text-white text-xs font-semibold transition cursor-pointer"
+                    disabled={deleting}
+                    onClick={() => setDeleteTarget(null)}
+                    className="px-4 py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] border border-[#2A2A2A] text-neutral-300 text-xs font-bold transition disabled:opacity-50"
                   >
-                    Close
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={handleConfirmDelete}
+                    className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black transition flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    {deleting ? "Deleting..." : "Delete Permanently"}
                   </button>
                 </div>
               </div>
