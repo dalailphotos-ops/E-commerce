@@ -14,21 +14,6 @@ export async function GET() {
   }
 }
 
-export async function DELETE(req: NextRequest) {
-  return executeAdminDelete(req, Design, {
-    entityName: "Design",
-    onBeforeDeleteDocs: async (docs) => {
-      const designKeys = docs
-        .flatMap((d) => [d.designId, String(d._id)])
-        .filter((v): v is string => Boolean(v));
-
-      if (designKeys.length > 0) {
-        await Asset.deleteMany({ designId: { $in: designKeys } });
-      }
-    },
-  });
-}
-
 export async function POST(req: NextRequest) {
   try {
     await connectToDatabase();

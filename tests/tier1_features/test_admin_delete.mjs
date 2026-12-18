@@ -4,6 +4,7 @@
  * /api/enquiries, and /api/products, plus delete UI & confirmation modal in /admin.
  */
 
+import fs from "node:fs";
 import path from "node:path";
 import { assert } from "../harness/assertions.mjs";
 import { checkRouteFileExists, checkRouteExport } from "../harness/route_checker.mjs";
@@ -24,10 +25,13 @@ export default async function (t) {
     assert(exportStatus.valid, `/admin must export default component: ${exportStatus.reason}`);
   });
 
-  await t.test("Admin Delete 2: All admin resource APIs export named DELETE handlers", () => {
+  await t.test("Admin Delete 2: All admin resource APIs export exactly one named DELETE handler", () => {
     for (const route of ["/api/quotes", "/api/designs", "/api/enquiries", "/api/products"]) {
       const exportCheck = checkRouteExport(route, "DELETE");
       assert(exportCheck.valid, `${route} must export DELETE handler: ${exportCheck.reason}`);
+      const source = fs.readFileSync(exportCheck.filePath, "utf-8");
+      const matches = source.match(/export\s+(?:async\s+)?function\s+DELETE\b/g) || [];
+      assert(matches.length === 1, `${route} must declare DELETE exactly once, found ${matches.length}`);
     }
   });
 

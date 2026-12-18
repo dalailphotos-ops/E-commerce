@@ -13,10 +13,6 @@ export async function GET() {
   }
 }
 
-export async function DELETE(req: NextRequest) {
-  return executeAdminDelete(req, Enquiry, { entityName: "Enquiry" });
-}
-
 export async function POST(req: NextRequest) {
   try {
     await connectToDatabase();
