@@ -37,7 +37,6 @@ import {
   Terminal,
   ShieldAlert,
   Server,
-  Zap,
 } from "lucide-react";
 import { REVERSE_ENGINEERED_PRODUCTS, formatINR, BRAND_NAME, BRAND_TAGLINE } from "@/lib/constants";
 
@@ -217,7 +216,6 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
   };
 
   // Login form states
-  const [loginTab, setLoginTab] = useState<"admin" | "superadmin">("admin");
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -421,7 +419,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
       });
 
       if (res.ok) {
-        setBlankSaveSuccess("Blank images uploaded to Cloudinary & saved to Catalog!");
+        setBlankSaveSuccess("Blank images uploaded & saved to Catalog!");
         setCatalogProducts((prev) =>
           prev.map((p) =>
             p.id === selectedProductForUpload.id
@@ -450,7 +448,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  // Export Quotes as JSON backup (Superadmin feature)
+  // Export Quotes as JSON backup
   const handleExportQuotesBackup = () => {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(quotes, null, 2));
     const downloadAnchor = document.createElement("a");
@@ -533,7 +531,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
             </Link>
             <div>
               <h1 className="text-xl font-heading font-black text-white tracking-tight uppercase">
-                Management Console
+                Admin Login
               </h1>
               <p className="text-xs font-mono uppercase tracking-wider text-neutral-400 mt-1">
                 {BRAND_TAGLINE}
@@ -542,42 +540,6 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
           </div>
 
           <div className="bg-[#141414] border border-[#262626] rounded-3xl p-8 shadow-2xl backdrop-blur-sm space-y-6">
-            {/* Role Tab Toggle (Staff vs Superadmin) */}
-            <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#0A0A0A] rounded-xl border border-[#222222] text-xs font-mono uppercase tracking-wider font-bold">
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginTab("admin");
-                  setLoginEmail("");
-                  setLoginPassword("");
-                  setLoginError(null);
-                }}
-                className={`py-2 rounded-lg transition ${
-                  loginTab === "admin"
-                    ? "bg-white text-black shadow"
-                    : "text-neutral-400 hover:text-white"
-                }`}
-              >
-                Staff Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginTab("superadmin");
-                  setLoginEmail("");
-                  setLoginPassword("");
-                  setLoginError(null);
-                }}
-                className={`py-2 rounded-lg transition flex items-center justify-center gap-1.5 ${
-                  loginTab === "superadmin"
-                    ? "bg-white text-black shadow"
-                    : "text-neutral-400 hover:text-white"
-                }`}
-              >
-                <Zap className="w-3.5 h-3.5" /> Superadmin
-              </button>
-            </div>
-
             {loginError && (
               <div className="p-3.5 rounded-xl bg-red-950/60 border border-red-800 text-red-300 text-xs font-medium flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
@@ -588,18 +550,14 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="text-xs font-mono uppercase tracking-wider text-neutral-300 block mb-1.5 font-bold">
-                  {loginTab === "superadmin" ? "Superadmin Email" : "Admin Email"}
+                  Admin Email
                 </label>
                 <input
                   type="email"
                   required
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder={
-                    loginTab === "superadmin"
-                      ? "superadmin@assonclothing.com"
-                      : "admin@assonclothing.com"
-                  }
+                  placeholder="admin@assonclothing.com"
                   className="w-full p-3 bg-[#0A0A0A] border border-[#262626] rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-white transition font-mono"
                 />
               </div>
@@ -624,11 +582,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                 className="w-full py-3.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-mono font-bold text-xs uppercase tracking-wider shadow transition flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <ShieldCheck className="w-4 h-4 text-black" />
-                {loggingIn
-                  ? "Verifying..."
-                  : loginTab === "superadmin"
-                  ? "Unlock Superadmin Console"
-                  : "Unlock Staff Dashboard"}
+                {loggingIn ? "Verifying..." : "Admin Login"}
               </button>
             </form>
           </div>
@@ -664,7 +618,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
           </Link>
           <div className="border-l border-neutral-800 pl-2.5">
             <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider block">
-              {userRole === "superadmin" ? "Superadmin" : "Staff Portal"}
+              Admin Portal
             </span>
           </div>
         </div>
@@ -700,7 +654,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
               <div className="border-l border-neutral-800 pl-2.5">
                 <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-widest flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  {userRole === "superadmin" ? "Superadmin" : "Portal"}
+                  Admin
                 </span>
               </div>
             </div>
@@ -841,7 +795,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
               </span>
             </button>
 
-            {/* SUPERADMIN-ONLY TAB */}
+            {/* DEVELOPER CONSOLE TAB */}
             {userRole === "superadmin" && (
               <button
                 onClick={() => {
@@ -869,21 +823,12 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
         {/* Sidebar Footer User Info */}
         <div className="p-4 border-t border-[#222222] bg-[#0E0E0E] space-y-3">
           <div className="flex items-center gap-2.5 px-2">
-            <div
-              className={`w-8 h-8 rounded-full border flex items-center justify-center text-xs font-mono font-bold ${
-                userRole === "superadmin"
-                  ? "bg-white text-black border-white shadow"
-                  : "bg-[#1E1E1E] text-neutral-300 border-neutral-700"
-              }`}
-            >
-              {userRole === "superadmin" ? "SA" : "AD"}
+            <div className="w-8 h-8 rounded-full border flex items-center justify-center text-xs font-mono font-bold bg-[#1E1E1E] text-neutral-300 border-neutral-700">
+              AD
             </div>
             <div className="overflow-hidden">
-              <span className="text-xs font-mono font-bold text-white block truncate flex items-center gap-1.5">
-                {userRole === "superadmin" ? "Superadmin" : "Staff Admin"}
-                {userRole === "superadmin" && (
-                  <Zap className="w-3 h-3 text-white shrink-0" />
-                )}
+              <span className="text-xs font-mono font-bold text-white block truncate">
+                Admin
               </span>
               <span className="text-[10px] text-neutral-400 block truncate font-mono">
                 {userEmail}
@@ -924,7 +869,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider">
-                  {userRole === "superadmin" ? "Superadmin Console" : "Store Management"}
+                  Store Management
                 </span>
                 <span className="text-neutral-600">/</span>
                 <span className="text-xs font-semibold text-neutral-300 capitalize">
@@ -937,7 +882,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                 {activeTab === "designs" && "Customizer Studio Designs"}
                 {activeTab === "enquiries" && "Bulk Manufacturing Inquiries"}
                 {activeTab === "catalog" && "Wholesale Blanks Catalog"}
-                {activeTab === "developer" && "Superadmin Developer Console"}
+                {activeTab === "developer" && "Developer Console"}
               </h2>
             </div>
           </div>
@@ -1546,7 +1491,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                     Wholesale Blank Silhouettes & Image Management
                   </h3>
                   <p className="text-xs text-neutral-400 mt-0.5">
-                    View and upload official blank t-shirt photos (Front & Back) directly to Cloudinary for your live catalog.
+                    View and upload official blank t-shirt photos (Front & Back) directly for your live catalog.
                   </p>
                 </div>
                 {catalogProducts.length > 0 && (
@@ -1693,7 +1638,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
             </div>
           )}
 
-          {/* TAB 6: SUPERADMIN-ONLY DEVELOPER CONSOLE */}
+          {/* TAB 6: DEVELOPER CONSOLE */}
           {activeTab === "developer" && userRole === "superadmin" && (
             <div className="space-y-6">
               <div className="flex items-center justify-between bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl">
@@ -1703,13 +1648,13 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                   </div>
                   <div>
                     <h3 className="text-sm font-black text-white flex items-center gap-2">
-                      Superadmin Developer Console
+                      Developer Console
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40">
                         Full Access
                       </span>
                     </h3>
                     <p className="text-xs text-neutral-400 mt-0.5">
-                      Technical utilities, database seeder, Cloudinary sync, and system diagnostics.
+                      Technical utilities, database seeder, media sync, and system diagnostics.
                     </p>
                   </div>
                 </div>
@@ -1791,22 +1736,18 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                       Environment Architecture & Status
                     </h4>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                     <div className="p-3 rounded-xl bg-[#0E0E0E] border border-[#222222] flex items-center justify-between">
                       <span className="text-neutral-400">Database Engine</span>
                       <span className="font-mono text-emerald-400 font-bold">MongoDB Atlas</span>
                     </div>
                     <div className="p-3 rounded-xl bg-[#0E0E0E] border border-[#222222] flex items-center justify-between">
-                      <span className="text-neutral-400">Media CDN Storage</span>
-                      <span className="font-mono text-emerald-400 font-bold">Cloudinary v2 API</span>
+                      <span className="text-neutral-400">Media Asset Storage</span>
+                      <span className="font-mono text-emerald-400 font-bold">Cloud & DB Asset Storage</span>
                     </div>
                     <div className="p-3 rounded-xl bg-[#0E0E0E] border border-[#222222] flex items-center justify-between">
                       <span className="text-neutral-400">Admin Account</span>
                       <span className="font-mono text-neutral-300">process.env.ADMIN_EMAIL</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-[#0E0E0E] border border-[#222222] flex items-center justify-between">
-                      <span className="text-neutral-400">Superadmin Account</span>
-                      <span className="font-mono text-amber-400 font-bold">process.env.SUPERADMIN_EMAIL</span>
                     </div>
                   </div>
                 </div>
@@ -1821,7 +1762,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest block">
-                      Cloudinary Asset Manager
+                      Media Asset Manager
                     </span>
                     <h3 className="text-lg font-black text-white mt-0.5">
                       Upload Blank T-Shirt Images
@@ -1901,7 +1842,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
 
                     <label className="w-full py-2.5 px-3 rounded-xl bg-[#141414] hover:bg-[#1E1E1E] border border-[#2A2A2A] text-xs font-bold text-white text-center cursor-pointer transition flex items-center justify-center gap-2">
                       <Upload className="w-3.5 h-3.5 text-amber-400" />
-                      <span>{uploadingFront ? "Uploading to Cloudinary..." : "Select Front Photo"}</span>
+                      <span>{uploadingFront ? "Uploading Front Photo..." : "Select Front Photo"}</span>
                       <input
                         type="file"
                         accept="image/png, image/jpeg, image/webp"
@@ -1939,7 +1880,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
 
                     <label className="w-full py-2.5 px-3 rounded-xl bg-[#141414] hover:bg-[#1E1E1E] border border-[#2A2A2A] text-xs font-bold text-white text-center cursor-pointer transition flex items-center justify-center gap-2">
                       <Upload className="w-3.5 h-3.5 text-amber-400" />
-                      <span>{uploadingBack ? "Uploading to Cloudinary..." : "Select Back Photo"}</span>
+                      <span>{uploadingBack ? "Uploading Back Photo..." : "Select Back Photo"}</span>
                       <input
                         type="file"
                         accept="image/png, image/jpeg, image/webp"
@@ -1959,7 +1900,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                     className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <Database className="w-4 h-4 text-slate-950" />
-                    {savingBlank ? "Saving to Database..." : "Save Blank Photos to Cloudinary & Catalog"}
+                    {savingBlank ? "Saving to Database..." : "Save Blank Photos to Catalog"}
                   </button>
                 </div>
               </div>

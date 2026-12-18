@@ -47,7 +47,7 @@ export async function GET(
       }
     }
 
-    // 2. Check MongoDB Design / Quote for previewUrl or Cloudinary URL
+    // 2. Check MongoDB Design / Quote for previewUrl or external image URL
     let design: any = null;
     let preview = "";
 

@@ -1,13 +1,13 @@
 # Asson Clothing Brand — Custom Apparel & Print-on-Demand E-Commerce Platform
 
-A production-ready e-commerce, custom apparel manufacturing, and print-on-demand platform built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **MongoDB (Mongoose)**, and **Cloudinary**.
+A production-ready e-commerce, custom apparel manufacturing, and print-on-demand platform built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **MongoDB (Mongoose)**.
 
 ---
 
 ## 🚀 Features
 
 - **🎨 Interactive Design Studio (`/design`)**: 
-  - 5-step customizer pipeline: Select base garment, pick colors, upload custom art/logos directly to Cloudinary, add typography, and choose print technique/dimensions.
+  - 5-step customizer pipeline: Select base garment, pick colors, upload custom art/logos, add typography, and choose print technique/dimensions.
   - Front & Back dual-side canvas preview with print zone boundaries.
   - Live per-piece and total quote calculations with 5% GST.
   - Instant direct in-app quote request saved to MongoDB.
@@ -24,7 +24,7 @@ A production-ready e-commerce, custom apparel manufacturing, and print-on-demand
   - In-app quote generation and RFQ submission.
 
 - **📦 Bulk Manufacturing RFQ (`/bulk-orders`)**:
-  - Dedicated high-volume inquiry form with Cloudinary file attachment for tech packs and artwork.
+  - Dedicated high-volume inquiry form with file attachment for tech packs and artwork.
 
 - **🖨️ Textile Decoration Guide (`/printing`)**:
   - Detailed specs for Direct-To-Film (DTF), Screen Printing, Computerized Embroidery, and HD Puff printing.
@@ -46,7 +46,7 @@ A production-ready e-commerce, custom apparel manufacturing, and print-on-demand
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/)
 - **Icons**: [Lucide React](https://lucide.dev/)
 - **Database**: [MongoDB](https://www.mongodb.com/) via [Mongoose](https://mongoosejs.com/)
-- **Media & Asset Storage**: [Cloudinary](https://cloudinary.com/) (Single `CLOUDINARY_URL` supported)
+- **Media & Asset Storage**: Integrated asset storage (MongoDB, disk cache, with optional external media URL support)
 
 ---
 
@@ -57,14 +57,11 @@ When deploying to **Vercel**, add the following environment variables under **Pr
 | Variable | Required | Description | Example / Note |
 | :--- | :---: | :--- | :--- |
 | `MONGODB_URI` | **Yes** | MongoDB connection string (Atlas recommended) | `mongodb+srv://<user>:<password>@cluster0.mongodb.net/asson_ecommerce?retryWrites=true&w=majority` |
-| `CLOUDINARY_URL` | **Yes** | Single Cloudinary Connection URL | `cloudinary://<api_key>:<api_secret>@<cloud_name>` *(from Cloudinary Dashboard)* |
 | `ADMIN_EMAIL` | **Yes** | Staff Admin Email (Quotes, Inquiries, Studio Designs, Blank Uploads) | `admin@assonclothing.com` (default) |
 | `ADMIN_PASSWORD` | **Yes** | Staff Admin Password | Choose any secure password |
 | `SUPERADMIN_EMAIL` | Optional | Superadmin Email (Developer Console, Seeder, Backups) | `superadmin@assonclothing.com` (default) |
 | `SUPERADMIN_PASSWORD` | Optional | Superadmin Password | Choose any secure password |
 | `NEXT_PUBLIC_APP_URL` | Optional | Production website URL | `https://asson-cloths.vercel.app` (defaults to current host) |
-
-*(Note: In Cloudinary Dashboard, copy the single `CLOUDINARY_URL` under Dashboard > Product Environment Credentials > API Environment variable).*
 
 ---
 
@@ -91,7 +88,7 @@ npm install
 
 # 2. Configure environment
 cp .env.local.example .env.local
-# (Fill in your MongoDB URI, Cloudinary URL, and ADMIN_EMAIL / ADMIN_PASSWORD)
+# (Fill in your MongoDB URI and ADMIN_EMAIL / ADMIN_PASSWORD)
 
 # 3. Start local development server
 npm run dev

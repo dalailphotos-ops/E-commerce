@@ -8,7 +8,7 @@
  * - Sleeve zone dimensional limits (Left & Right sleeves vs Front & Back)
  * - Non-standard aspect ratios (ultra-wide banners or tall vertical graphics)
  * - Multi-print placement capacity across multiple locations
- * - Cloudinary upload fallbacks and alpha transparency handling
+ * - Image upload fallbacks and alpha transparency handling
  * - Clear artwork actions restoring pristine canvas state
  */
 

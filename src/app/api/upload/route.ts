@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
       savedFilename = `${fileId}_${cleanBaseName}${ext}`;
     }
 
-    // Optional Cloudinary upload if user configured it
+    // Optional external media upload if configured
     let cloudinaryUrl = "";
     let cloudinaryId = "";
     if (isCloudinaryConfigured()) {
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
         cloudinaryUrl = result.url;
         cloudinaryId = result.public_id;
       } catch (cErr) {
-        console.warn("Cloudinary upload notice (falling back to image storage):", cErr);
+        console.warn("External media upload notice (falling back to image storage):", cErr);
       }
     }
 

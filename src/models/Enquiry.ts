@@ -9,7 +9,7 @@ export interface IEnquiry extends Document {
   quantity: number;
   printingType?: string;
   details: string;
-  attachments?: string[]; // Cloudinary URLs
+  attachments?: string[]; // Uploaded file URLs
   status: "new" | "in_progress" | "quoted" | "closed";
   createdAt: Date;
   updatedAt: Date;

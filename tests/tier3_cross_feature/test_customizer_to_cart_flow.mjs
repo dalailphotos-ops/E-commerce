@@ -146,8 +146,8 @@ export default async function (t) {
         sizeLabel: p.sizeLabel,
         cost: p.unitCost,
       })),
-      mockupFrontUrl: "https://res.cloudinary.com/asson/image/upload/sample_front_mockup.png",
-      mockupBackUrl: "https://res.cloudinary.com/asson/image/upload/sample_back_mockup.png",
+      mockupFrontUrl: "/api/mockup/sample_front_mockup.png",
+      mockupBackUrl: "/api/mockup/sample_back_mockup.png",
       unitPrice: sampleLine.unitPrice,
     });
 
@@ -163,7 +163,7 @@ export default async function (t) {
     const parsed = JSON.parse(rawStorage);
     assertEqual(parsed.length, 1);
     assertEqual(parsed[0].prints.length, 3, "Serialized item must retain 3 print placements");
-    assertEqual(parsed[0].mockupFrontUrl, "https://res.cloudinary.com/asson/image/upload/sample_front_mockup.png");
+    assertEqual(parsed[0].mockupFrontUrl, "/api/mockup/sample_front_mockup.png");
     assertEqual(parsed[0].sizes.M, 1);
   });
 

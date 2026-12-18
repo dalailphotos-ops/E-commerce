@@ -236,16 +236,16 @@ export default function BulkOrdersPage() {
               </div>
             </div>
 
-            {/* Cloudinary artwork upload */}
+            {/* Artwork upload */}
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1">
-                Upload Mockup / Tech Pack / Art File (Cloudinary Storage)
+                Upload Mockup / Tech Pack / Art File
               </label>
               <div className="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center bg-slate-50">
                 <Upload className="w-5 h-5 mx-auto text-slate-400 mb-1" />
                 <span className="text-xs font-semibold text-slate-700 block">
                   {isUploading
-                    ? "Uploading file to Cloudinary..."
+                    ? "Uploading file..."
                     : uploadedUrl
                     ? "Uploaded Successfully!"
                     : "Upload PNG, PDF, or Tech Pack"}

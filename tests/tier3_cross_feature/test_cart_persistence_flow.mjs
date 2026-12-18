@@ -70,7 +70,7 @@ export default async function (t) {
           cost: 100,
         },
       ],
-      mockupFrontUrl: "https://res.cloudinary.com/asson/image/upload/mockup_black_front.png",
+      mockupFrontUrl: "/api/mockup/mockup_black_front.png",
     });
     assertEqual(item2.quantity, 15, "Item 2 quantity must sum sizes to 15");
     assertEqual(item2.totalPrice, 5475, "Item 2 total price must be 15 * 365 = ₹5,475");

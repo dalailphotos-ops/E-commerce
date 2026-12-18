@@ -8,7 +8,7 @@
  * - Real inch dimensions matching authoritative DTF size classes (A2, A3, A4, A5, A6, Logo, Label)
  * - Multi-location print pricing math (Unit price = Base tier + print fees)
  * - Free neck label waiver rule for A2 / A3 / A4 prints
- * - Cloudinary image upload and custom typography additions
+ * - Image upload and custom typography additions
  * - Submission of design session to /api/designs and quote to /api/quotes
  * - STRICT USER CONSTRAINT: Absolute absence of WhatsApp links or widgets.
  */
@@ -119,7 +119,7 @@ export default async function (t) {
     const inspector = inspectFile(DESIGN_PAGE_PATH);
     assert(inspector !== null, "Design page file must be readable");
 
-    // Cloudinary upload
+    // Image upload
     assert(
       inspector.containsText("/api/upload") || inspector.containsText("handleFileUpload"),
       "Design studio must support image uploading via API endpoint"

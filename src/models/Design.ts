@@ -13,7 +13,7 @@ export interface IDesign extends Document {
   frontPreviewUrl?: string; // Front mockup preview URL or data URI
   backPreviewUrl?: string; // Back mockup preview URL or data URI
   artworkUrl?: string; // Raw artwork or custom blank URL
-  uploadedAssets: string[]; // Cloudinary secure URLs of logos/artwork/custom blanks
+  uploadedAssets: string[]; // Hosted URLs of logos/artwork/custom blanks
   printType: string;
   printSize: string;
   estimatedPrice?: number;

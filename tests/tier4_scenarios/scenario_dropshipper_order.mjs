@@ -130,7 +130,7 @@ export default async function (t) {
         { position: "left", sizeKey: "logo", sizeLabel: "Left Sleeve Logo", cost: 20 },
         { position: "neck", sizeKey: "label", sizeLabel: "Free Neck Label", cost: 0 },
       ],
-      mockupFrontUrl: "https://res.cloudinary.com/asson/image/upload/sample_hoodie_mockup_front.png",
+      mockupFrontUrl: "/api/mockup/sample_hoodie_mockup_front.png",
     });
 
     assertEqual(cart.items.length, 1, "Cart must contain 1 sample item");
