@@ -1144,31 +1144,13 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                             {q.email && <span>• {q.email}</span>}
                           </div>
                         </div>
-                        <div className="flex items-center gap-3">
-                          <div className="text-right">
-                            <span className="text-xs font-black text-amber-400 block">
-                              {formatINR(q.total || q.subtotal || 0)}
-                            </span>
-                            <span className="text-[10px] text-neutral-500">
-                              {q.createdAt ? new Date(q.createdAt).toLocaleDateString() : "Recent"}
-                            </span>
-                          </div>
-                          {q._id && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setDeleteTarget({
-                                  kind: "quote",
-                                  id: q._id,
-                                  label: q.customerName || `Quote #${q._id.slice(-6)}`,
-                                })
-                              }
-                              className="p-1.5 rounded-lg bg-[#1A1A1A] hover:bg-red-950/60 text-neutral-400 hover:text-red-400 border border-[#262626] hover:border-red-800/60 transition"
-                              title="Delete quote"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
+                        <div className="text-right">
+                          <span className="text-xs font-black text-amber-400 block">
+                            {formatINR(q.total || q.subtotal || 0)}
+                          </span>
+                          <span className="text-[10px] text-neutral-500">
+                            {q.createdAt ? new Date(q.createdAt).toLocaleDateString() : "Recent"}
+                          </span>
                         </div>
                       </div>
                     ))}
