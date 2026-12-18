@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { REVERSE_ENGINEERED_PRODUCTS } from "@/lib/constants";
 import ProductCard from "@/components/ProductCard";
+import { SkeletonImage } from "@/components/Skeleton";
 
 export default function HomePage() {
   const bestsellers = REVERSE_ENGINEERED_PRODUCTS.slice(0, 4);
@@ -112,7 +113,8 @@ export default function HomePage() {
 
                 <div className="py-6 flex flex-col items-center">
                   <div className="w-52 h-52 relative rounded-xl overflow-hidden shadow-inner bg-[#0A0A0A] border border-[#262626]">
-                    <img
+                    <SkeletonImage
+                      tone="dark"
                       src={REVERSE_ENGINEERED_PRODUCTS[0].colours[0].front}
                       alt="Oversized 250 GSM Tee"
                       className="w-full h-full object-cover"

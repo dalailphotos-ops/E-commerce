@@ -35,6 +35,7 @@ import {
   calculatePrintCost,
 } from "@/lib/estimator-pricing";
 import { useCart } from "@/context/CartContext";
+import { SkeletonImage } from "@/components/Skeleton";
 import {
   Calculator,
   Check,
@@ -615,8 +616,8 @@ export default function PriceEstimatorPage() {
                         className="flex items-center gap-3 text-left focus:outline-hidden group"
                         aria-expanded={!line.collapsed}
                       >
-                        <div className="w-12 h-12 rounded-lg bg-gray-100 overflow-hidden border border-line shrink-0">
-                          <img
+                        <div className="relative w-12 h-12 rounded-lg bg-gray-100 overflow-hidden border border-line shrink-0">
+                          <SkeletonImage
                             src={color.photoFront || color.front}
                             alt=""
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
@@ -716,8 +717,8 @@ export default function PriceEstimatorPage() {
                                   }`}
                                 >
                                   <div>
-                                    <div className="w-full aspect-4/3 rounded-lg overflow-hidden bg-gray-100 mb-2 border border-line/60">
-                                      <img
+                                    <div className="relative w-full aspect-4/3 rounded-lg overflow-hidden bg-gray-100 mb-2 border border-line/60">
+                                      <SkeletonImage
                                         src={pColor.photoFront || pColor.front}
                                         alt={p.name}
                                         className="w-full h-full object-cover"
@@ -1170,11 +1171,14 @@ export default function PriceEstimatorPage() {
                     <li key={r.lineId} className="text-xs border-b border-slate-800/80 pb-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-start gap-2.5">
-                          <img
-                            src={r.photoUrl}
-                            alt=""
-                            className="w-8 h-8 rounded-md object-cover bg-slate-900 border border-slate-700 shrink-0"
-                          />
+                          <div className="relative w-8 h-8 rounded-md overflow-hidden bg-slate-900 border border-slate-700 shrink-0">
+                            <SkeletonImage
+                              tone="dark"
+                              src={r.photoUrl}
+                              alt=""
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
                           <div>
                             <div className="font-semibold text-white">
                               {i + 1}. {r.productName}

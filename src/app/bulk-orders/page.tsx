@@ -8,6 +8,7 @@ import {
   Mail,
   FileCheck,
 } from "lucide-react";
+import { Skeleton } from "@/components/Skeleton";
 
 export default function BulkOrdersPage() {
   const [formData, setFormData] = useState({
@@ -242,17 +243,29 @@ export default function BulkOrdersPage() {
                 Upload Mockup / Tech Pack / Art File
               </label>
               <div className="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center bg-slate-50">
-                <Upload className="w-5 h-5 mx-auto text-slate-400 mb-1" />
-                <span className="text-xs font-semibold text-slate-700 block">
-                  {isUploading
-                    ? "Uploading file..."
-                    : uploadedUrl
-                    ? "Uploaded Successfully!"
-                    : "Upload PNG, PDF, or Tech Pack"}
-                </span>
+                {isUploading ? (
+                  <div className="space-y-2 py-1">
+                    <Skeleton className="w-10 h-10 rounded-xl mx-auto" />
+                    <Skeleton className="h-3.5 w-36 mx-auto" />
+                    <Skeleton className="h-2.5 w-24 mx-auto" />
+                    <span className="text-xs font-semibold text-slate-500 block pt-1">
+                      Uploading file...
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <Upload className="w-5 h-5 mx-auto text-slate-400 mb-1" />
+                    <span className="text-xs font-semibold text-slate-700 block">
+                      {uploadedUrl
+                        ? "Uploaded Successfully!"
+                        : "Upload PNG, PDF, or Tech Pack"}
+                    </span>
+                  </>
+                )}
                 <input
                   type="file"
                   onChange={handleFileUpload}
+                  disabled={isUploading}
                   className="mt-2 text-xs text-slate-500"
                 />
               </div>

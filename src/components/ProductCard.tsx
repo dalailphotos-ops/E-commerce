@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Palette, ArrowRight } from "lucide-react";
 import { GarmentProduct } from "@/lib/constants";
+import { SkeletonImage } from "@/components/Skeleton";
 
 export interface ProductCardProps {
   product: GarmentProduct;
@@ -44,8 +45,8 @@ export function ProductCard({
     >
       {/* Garment Image & Swatches Overlay */}
       <div className="h-72 bg-slate-100 overflow-hidden relative">
-        <Link href={`/design?product=${product.id}&color=${encodeURIComponent(currentColor.name)}`} className="block w-full h-full">
-          <img
+        <Link href={`/design?product=${product.id}&color=${encodeURIComponent(currentColor.name)}`} className="relative block w-full h-full">
+          <SkeletonImage
             src={currentColor.front}
             alt={`${product.name} in ${currentColor.name}`}
             className="p-card-photo w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

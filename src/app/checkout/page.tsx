@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatINR } from "@/lib/constants";
+import { CheckoutPageSkeleton } from "@/components/Skeleton";
 import {
   CheckCircle2,
   ArrowLeft,
@@ -106,12 +107,7 @@ export default function CheckoutPage() {
   };
 
   if (!isLoaded) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-accent border-r-transparent mb-4" />
-        <p className="text-sm text-slate-500">Loading checkout session...</p>
-      </div>
-    );
+    return <CheckoutPageSkeleton />;
   }
 
   // Confirmation View

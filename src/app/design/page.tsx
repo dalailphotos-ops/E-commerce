@@ -16,6 +16,11 @@ import {
 } from "@/lib/constants";
 import { useCart } from "@/context/CartContext";
 import {
+  DesignStudioSkeleton,
+  Skeleton,
+  SkeletonImage,
+} from "@/components/Skeleton";
+import {
   Palette,
   Upload,
   Type,
@@ -498,6 +503,7 @@ function DesignStudioContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
   const [lastWhatsAppUrl, setLastWhatsAppUrl] = useState<string>("");
+  const [historyLoaded, setHistoryLoaded] = useState<boolean>(false);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -1573,7 +1579,11 @@ function DesignStudioContent() {
         }
       } catch (e) {
         console.warn("Failed to load design history:", e);
+      } finally {
+        setHistoryLoaded(true);
       }
+    } else {
+      setHistoryLoaded(true);
     }
   }, []);
 
@@ -2892,7 +2902,7 @@ function DesignStudioContent() {
             className="bg-[#e9e8e4] border border-slate-300 rounded-3xl overflow-hidden aspect-[600/680] relative shadow-inner flex items-center justify-center select-none"
           >
             {/* Base Garment Photo */}
-            <img
+            <SkeletonImage
               src={activeGarmentPhoto}
               alt="Custom Blank Garment Silhouette"
               className="w-full h-full object-cover select-none pointer-events-none"
@@ -3236,8 +3246,8 @@ function DesignStudioContent() {
                   : "border-slate-200 hover:border-slate-300"
               }`}
             >
-              <div className="w-14 h-16 rounded-xl bg-[#e9e8e4] overflow-hidden flex items-center justify-center border border-slate-200 shrink-0">
-                <img
+              <div className="relative w-14 h-16 rounded-xl bg-[#e9e8e4] overflow-hidden flex items-center justify-center border border-slate-200 shrink-0">
+                <SkeletonImage
                   src={customBlankPhoto.front || currentColor.front}
                   alt="Front View Thumbnail"
                   className="w-full h-full object-cover"
@@ -3263,8 +3273,8 @@ function DesignStudioContent() {
                   : "border-slate-200 hover:border-slate-300"
               }`}
             >
-              <div className="w-14 h-16 rounded-xl bg-[#e9e8e4] overflow-hidden flex items-center justify-center border border-slate-200 shrink-0">
-                <img
+              <div className="relative w-14 h-16 rounded-xl bg-[#e9e8e4] overflow-hidden flex items-center justify-center border border-slate-200 shrink-0">
+                <SkeletonImage
                   src={customBlankPhoto.back || currentColor.back}
                   alt="Back View Thumbnail"
                   className="w-full h-full object-cover"
@@ -3333,8 +3343,8 @@ function DesignStudioContent() {
                         : "border-slate-200 hover:border-slate-300 bg-white"
                     }`}
                   >
-                    <div className="w-full aspect-square bg-[#e9e8e4] rounded-xl overflow-hidden mb-2">
-                      <img
+                    <div className="relative w-full aspect-square bg-[#e9e8e4] rounded-xl overflow-hidden mb-2">
+                      <SkeletonImage
                         src={prod.colours[0]?.front || prod.colors?.[0]?.front}
                         alt={prod.name}
                         className="w-full h-full object-cover"
@@ -3398,12 +3408,22 @@ function DesignStudioContent() {
             </h2>
 
             <div className="grid grid-cols-2 gap-3">
-              <label className="border-2 border-dashed border-slate-300 hover:border-amber-500 rounded-2xl p-4 text-center cursor-pointer transition bg-slate-50 flex flex-col items-center justify-center">
-                <Upload className="w-5 h-5 text-slate-600 mb-1" />
-                <span className="text-xs font-bold text-slate-800 block">
-                  {isUploading ? "Uploading..." : "Upload Image"}
-                </span>
-                <span className="text-[10px] text-slate-500">PNG, JPG, SVG, PDF</span>
+              <label className="border-2 border-dashed border-slate-300 hover:border-amber-500 rounded-2xl p-4 text-center cursor-pointer transition bg-slate-50 flex flex-col items-center justify-center relative overflow-hidden">
+                {isUploading ? (
+                  <div className="w-full space-y-1.5 flex flex-col items-center py-0.5">
+                    <Skeleton className="w-6 h-6 rounded-lg" />
+                    <Skeleton className="h-3 w-20" />
+                    <span className="text-[10px] font-bold text-slate-500">Uploading...</span>
+                  </div>
+                ) : (
+                  <>
+                    <Upload className="w-5 h-5 text-slate-600 mb-1" />
+                    <span className="text-xs font-bold text-slate-800 block">
+                      Upload Image
+                    </span>
+                    <span className="text-[10px] text-slate-500">PNG, JPG, SVG, PDF</span>
+                  </>
+                )}
                 <input
                   type="file"
                   accept="image/png, image/jpeg, image/webp, image/svg+xml, application/pdf"
@@ -3755,7 +3775,20 @@ function DesignStudioContent() {
 
             {/* Modal Content */}
             <div className="p-5 overflow-y-auto space-y-4 flex-1">
-              {savedDesigns.length === 0 ? (
+              {!historyLoaded ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {Array.from({ length: 3 }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-3"
+                    >
+                      <Skeleton className="aspect-[600/680] w-full rounded-xl" />
+                      <Skeleton className="h-4 w-3/4" />
+                      <Skeleton className="h-3 w-1/2" />
+                    </div>
+                  ))}
+                </div>
+              ) : savedDesigns.length === 0 ? (
                 <div className="text-center py-12 space-y-3">
                   <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mx-auto">
                     <Shirt className="w-8 h-8" />
@@ -3781,7 +3814,7 @@ function DesignStudioContent() {
                     >
                       {/* Mockup Preview Image */}
                       <div className="aspect-[600/680] w-full rounded-xl bg-[#e9e8e4] overflow-hidden border border-slate-200 relative group flex items-center justify-center">
-                        <img
+                        <SkeletonImage
                           src={d.previewUrl}
                           alt={d.productName}
                           className="w-full h-full object-contain"
@@ -3886,13 +3919,7 @@ function DesignStudioContent() {
 
 export default function DesignStudioPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-16 text-center text-xs font-semibold text-slate-500">
-          Loading ASSON Clothing Design Studio...
-        </div>
-      }
-    >
+    <Suspense fallback={<DesignStudioSkeleton />}>
       <DesignStudioContent />
     </Suspense>
   );

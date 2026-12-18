@@ -39,6 +39,12 @@ import {
   Server,
 } from "lucide-react";
 import { REVERSE_ENGINEERED_PRODUCTS, formatINR, BRAND_NAME, BRAND_TAGLINE } from "@/lib/constants";
+import {
+  AdminAuthSkeleton,
+  AdminTabSkeleton,
+  Skeleton,
+  SkeletonImage,
+} from "@/components/Skeleton";
 
 type AdminTab = "overview" | "quotes" | "designs" | "enquiries" | "catalog" | "developer";
 
@@ -56,7 +62,7 @@ export default function AdminPage() {
   const [enquiries, setEnquiries] = useState<any[]>([]);
   const [designs, setDesigns] = useState<any[]>([]);
   const [catalogProducts, setCatalogProducts] = useState<any[]>(REVERSE_ENGINEERED_PRODUCTS);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [seeding, setSeeding] = useState(false);
   const [seedMessage, setSeedMessage] = useState<string | null>(null);
 
@@ -490,12 +496,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
 
   // 1. Loading State
   if (isAuthenticated === null) {
-    return (
-      <div className="min-h-screen bg-[#0D0D0D] flex items-center justify-center text-neutral-400 text-xs font-mono uppercase tracking-wider font-semibold">
-        <RefreshCw className="w-5 h-5 animate-spin mr-2 text-white" />
-        Checking access credentials...
-      </div>
-    );
+    return <AdminAuthSkeleton />;
   }
 
   // 2. Unauthenticated State — Dedicated Full-Screen Login
@@ -918,6 +919,9 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
         <div className="p-6 md:p-8 space-y-6 flex-1 overflow-y-auto">
           {/* TAB 1: OVERVIEW */}
           {activeTab === "overview" && (
+            loading ? (
+              <AdminTabSkeleton tab="overview" />
+            ) : (
             <div className="space-y-6">
               {/* Metric Cards Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1013,10 +1017,14 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                 )}
               </div>
             </div>
+            )
           )}
 
           {/* TAB 2: QUOTES & RFQs */}
           {activeTab === "quotes" && (
+            loading ? (
+              <AdminTabSkeleton tab="quotes" />
+            ) : (
             <div className="space-y-4">
               <span className="text-xs text-neutral-400 font-semibold block">
                 Showing {filteredQuotes.length} customer quote requests
@@ -1222,10 +1230,14 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                 </div>
               )}
             </div>
+            )
           )}
 
           {/* TAB 3: STUDIO DESIGNS */}
           {activeTab === "designs" && (
+            loading ? (
+              <AdminTabSkeleton tab="designs" />
+            ) : (
             <div className="space-y-4">
               <span className="text-xs text-neutral-400 font-semibold block">
                 Showing {designs.length} custom mockups saved from the 2D Studio
@@ -1254,7 +1266,8 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                               (d.designId ? `/api/mockup/${d.designId}.jpg` : "/blanks/oversized-tee-250-gsm-french-terry-beige.jpg");
 
                             return (
-                              <img
+                              <SkeletonImage
+                                tone="dark"
                                 src={candidateImg}
                                 alt={d.title || d.productName || "Custom design"}
                                 className="max-h-full max-w-full object-contain p-2"
@@ -1386,10 +1399,14 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                 </div>
               )}
             </div>
+            )
           )}
 
           {/* TAB 4: BULK ENQUIRIES */}
           {activeTab === "enquiries" && (
+            loading ? (
+              <AdminTabSkeleton tab="enquiries" />
+            ) : (
             <div className="space-y-4">
               <span className="text-xs text-neutral-400 font-semibold block">
                 Showing {filteredEnquiries.length} manufacturing inquiries
@@ -1480,10 +1497,14 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                 </div>
               )}
             </div>
+            )
           )}
 
           {/* TAB 5: BLANKS CATALOG & IMAGE UPLOAD */}
           {activeTab === "catalog" && (
+            loading ? (
+              <AdminTabSkeleton tab="catalog" />
+            ) : (
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -1550,7 +1571,8 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                         <div className="grid grid-cols-2 gap-3">
                           <div className="h-36 rounded-xl bg-[#0E0E0E] border border-[#222222]/80 p-2 flex flex-col items-center justify-center relative group overflow-hidden">
                             {frontImg ? (
-                              <img
+                              <SkeletonImage
+                                tone="dark"
                                 src={frontImg}
                                 alt={`${p.name} Front`}
                                 className="max-h-full max-w-full object-contain"
@@ -1561,14 +1583,15 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                                 No Front Image
                               </div>
                             )}
-                            <span className="absolute bottom-1 left-2 text-[9px] font-bold uppercase tracking-wider bg-[#141414]/80 text-neutral-300 px-1.5 py-0.5 rounded">
+                            <span className="absolute bottom-1 left-2 text-[9px] font-bold uppercase tracking-wider bg-[#141414]/80 text-neutral-300 px-1.5 py-0.5 rounded z-20">
                               Front
                             </span>
                           </div>
 
                           <div className="h-36 rounded-xl bg-[#0E0E0E] border border-[#222222]/80 p-2 flex flex-col items-center justify-center relative group overflow-hidden">
                             {backImg ? (
-                              <img
+                              <SkeletonImage
+                                tone="dark"
                                 src={backImg}
                                 alt={`${p.name} Back`}
                                 className="max-h-full max-w-full object-contain"
@@ -1579,7 +1602,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                                 No Back Image
                               </div>
                             )}
-                            <span className="absolute bottom-1 left-2 text-[9px] font-bold uppercase tracking-wider bg-[#141414]/80 text-neutral-300 px-1.5 py-0.5 rounded">
+                            <span className="absolute bottom-1 left-2 text-[9px] font-bold uppercase tracking-wider bg-[#141414]/80 text-neutral-300 px-1.5 py-0.5 rounded z-20">
                               Back
                             </span>
                           </div>
@@ -1636,6 +1659,7 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                 })}
               </div>
             </div>
+            )
           )}
 
           {/* TAB 6: DEVELOPER CONSOLE */}
@@ -1826,8 +1850,14 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                     </div>
 
                     <div className="h-40 rounded-xl bg-[#141414] border border-[#242424] flex items-center justify-center overflow-hidden p-2 relative group">
-                      {frontBlankUrl ? (
-                        <img
+                      {uploadingFront ? (
+                        <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-3">
+                          <Skeleton tone="dark" className="w-24 h-24 rounded-xl" />
+                          <Skeleton tone="dark" className="w-28 h-2.5" />
+                        </div>
+                      ) : frontBlankUrl ? (
+                        <SkeletonImage
+                          tone="dark"
                           src={frontBlankUrl}
                           alt="Front Preview"
                           className="max-h-full max-w-full object-contain"
@@ -1864,8 +1894,14 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
                     </div>
 
                     <div className="h-40 rounded-xl bg-[#141414] border border-[#242424] flex items-center justify-center overflow-hidden p-2 relative group">
-                      {backBlankUrl ? (
-                        <img
+                      {uploadingBack ? (
+                        <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-3">
+                          <Skeleton tone="dark" className="w-24 h-24 rounded-xl" />
+                          <Skeleton tone="dark" className="w-28 h-2.5" />
+                        </div>
+                      ) : backBlankUrl ? (
+                        <SkeletonImage
+                          tone="dark"
                           src={backBlankUrl}
                           alt="Back Preview"
                           className="max-h-full max-w-full object-contain"
@@ -1947,7 +1983,8 @@ FACTORY RIP OPERATOR INSTRUCTIONS:
 
                 {/* Main Mockup Image Container */}
                 <div className="w-full max-h-[55vh] min-h-[240px] rounded-2xl bg-[#0E0E0E] border border-[#222222] flex items-center justify-center overflow-hidden p-3 relative group">
-                  <img
+                  <SkeletonImage
+                    tone="dark"
                     src={previewModal.imageUrl}
                     alt={previewModal.title || "Custom mockup full view"}
                     className="max-h-[50vh] max-w-full object-contain rounded-lg shadow-lg select-none"

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatINR } from "@/lib/constants";
+import { CartPageSkeleton, SkeletonImage } from "@/components/Skeleton";
 import {
   ShoppingBag,
   Trash2,
@@ -28,12 +29,7 @@ export default function CartPage() {
   } = useCart();
 
   if (!isLoaded) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-accent border-r-transparent mb-4" />
-        <p className="text-sm text-slate-500">Loading your quote cart...</p>
-      </div>
-    );
+    return <CartPageSkeleton />;
   }
 
   if (items.length === 0) {
@@ -109,8 +105,8 @@ export default function CartPage() {
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div className="flex gap-4 items-start flex-1 min-w-0">
                   {(item.mockupFrontUrl || item.mockupBackUrl) && (
-                    <div className="w-16 h-20 sm:w-20 sm:h-24 rounded-xl bg-[#e9e8e4] border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center shadow-sm">
-                      <img
+                    <div className="relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl bg-[#e9e8e4] border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center shadow-sm">
+                      <SkeletonImage
                         src={item.mockupFrontUrl || item.mockupBackUrl}
                         alt={item.productName}
                         className="w-full h-full object-contain"

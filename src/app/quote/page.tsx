@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatINR } from "@/lib/constants";
 import {
+  QuoteItemsSkeleton,
+  Skeleton,
+  SkeletonImage,
+} from "@/components/Skeleton";
+import {
   FileText,
   ShoppingBag,
   ArrowRight,
@@ -192,12 +197,18 @@ export default function QuotePage() {
                 <ShoppingBag className="w-5 h-5 text-accent" />
                 <span>Active Quote Items</span>
               </h2>
-              <span className="text-xs font-bold text-slate-500 font-mono">
-                {itemCount} units
-              </span>
+              {isLoaded ? (
+                <span className="text-xs font-bold text-slate-500 font-mono">
+                  {itemCount} units
+                </span>
+              ) : (
+                <Skeleton className="h-4 w-16" />
+              )}
             </div>
 
-            {hasCartItems ? (
+            {!isLoaded ? (
+              <QuoteItemsSkeleton />
+            ) : hasCartItems ? (
               <div className="space-y-4">
                 {items.map((item) => (
                   <div
@@ -206,8 +217,8 @@ export default function QuotePage() {
                   >
                     <div className="flex gap-3 items-start">
                       {(item.mockupFrontUrl || item.mockupBackUrl) && (
-                        <div className="w-16 h-20 rounded-xl bg-[#e9e8e4] border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center shadow-sm">
-                          <img
+                        <div className="relative w-16 h-20 rounded-xl bg-[#e9e8e4] border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center shadow-sm">
+                          <SkeletonImage
                             src={item.mockupFrontUrl || item.mockupBackUrl}
                             alt={item.productName}
                             className="w-full h-full object-contain"
@@ -323,15 +334,27 @@ export default function QuotePage() {
             <div className="pt-4 border-t border-slate-100 space-y-2 text-xs sm:text-sm">
               <div className="flex justify-between text-slate-600">
                 <span>Calculated Subtotal</span>
-                <span className="font-bold text-slate-900">{formatINR(displaySubtotal)}</span>
+                {isLoaded ? (
+                  <span className="font-bold text-slate-900">{formatINR(displaySubtotal)}</span>
+                ) : (
+                  <Skeleton className="h-4 w-20" />
+                )}
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Applicable GST (5%)</span>
-                <span className="font-bold text-slate-900">{formatINR(displayGst)}</span>
+                {isLoaded ? (
+                  <span className="font-bold text-slate-900">{formatINR(displayGst)}</span>
+                ) : (
+                  <Skeleton className="h-4 w-16" />
+                )}
               </div>
               <div className="border-t border-slate-200 pt-2 flex justify-between items-baseline font-black">
                 <span className="text-sm text-slate-900">Grand Total Estimate</span>
-                <span className="text-xl text-brand-900">{formatINR(displayGrandTotal)}</span>
+                {isLoaded ? (
+                  <span className="text-xl text-brand-900">{formatINR(displayGrandTotal)}</span>
+                ) : (
+                  <Skeleton className="h-7 w-24" />
+                )}
               </div>
             </div>
           </div>
